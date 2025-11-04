@@ -2,6 +2,8 @@
 
 This project is a Flask-based web application that fine-tunes the `google/flan-t5-small` model using LoRA (Low-Rank Adaptation) and provides a user-friendly interface for training and inference. The main feature is translating English prompts into French using the fine-tuned model.
 
+⚠️ **Note:** Need to first train the model using the "Train Model" button in the web interface before using it for translation. Inference will not work until the model is trained and saved.
+
 ---
 
 ## 🚀 Features
