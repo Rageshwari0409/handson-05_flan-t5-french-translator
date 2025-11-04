@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FLAN-T5 French Translator Web App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    #chat-box {
+      width: 70%;
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    #messages {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+      background: #fafafa;
+      margin-bottom: 20px;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .user {
+      background: #e6f0ff;
+      color: #004085;
+      text-align: right;
+    }
+    .bot {
+      background: #e8f5e9;
+      color: #1b5e20;
+      text-align: left;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .button-group button {
+      padding: 10px 15px;
+      border: none;
+      background: #0078d7;
+      color: white;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .button-group button:hover {
+      background: #005fa3;
+    }
+    #user-input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat-box">
+    <h2>FLAN-T5 Fine-Tuning Interface</h2>
+    <div id="messages"></div>
+
+    <div>
+      <label for="user-input">Enter your prompt:</label>
+      <input type="text" id="user-input" placeholder="e.g., Translate to French: Hello, how are you?">
+    </div>
+
+    <div class="button-group">
+      <button onclick="sendMessage()">Send Prompt</button>
+      <button onclick="startTraining()">Train Model</button>
+      <button onclick="resetMessages()">Clear Messages</button>
+    </div>
+  </div>
+
+  <script>
+    function addMessage(text, role = "bot") {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "message " + role;
+      msgDiv.textContent = text;
+      document.getElementById("messages").appendChild(msgDiv);
+      msgDiv.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetMessages() {
+      document.getElementById("messages").innerHTML = "";
+    }
+
+    async function startTraining() {
+      addMessage("Starting model fine-tuning...", "bot");
+      try {
+        const response = await fetch("/train", { method: "GET" });
+        const data = await response.json();
+        if (response.ok) {
+          addMessage("Training completed successfully!", "bot");
+        } else {
+          addMessage("Error: " + data.message, "error");
+        }
+      } catch (err) {
+        addMessage("Error: " + err.message, "error");
+      }
+    }
+
+    async function sendMessage() {
+      const userPrompt = document.getElementById("user-input").value.trim();
+      if (!userPrompt) {
+        addMessage("Please enter a prompt.", "error");
+        return;
+      }
+
+      addMessage("You: " + userPrompt, "user");
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: userPrompt,
+            system_message: "You are a helpful AI assistant.",
+            model: "huggingface"
+          })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          addMessage("Agent: " + data.reply, "bot");
+        } else {
+          addMessage("Error: " + data.reply, "error");
+        }
+      } catch (err) {
+        addMessage("Error: " + err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
